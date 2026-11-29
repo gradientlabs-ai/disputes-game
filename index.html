@@ -75,13 +75,14 @@
     <div id="edge" aria-hidden="true"></div>
   </div>
 
-  <div id="rotate">
-    <div class="phone" aria-hidden="true"></div>
-    <p class="num">Rotate your phone</p>
-    <small>Dispute Factory plays in landscape.</small>
-    <button id="rot-go" class="act wide">Play anyway</button>
-  </div>
   <div id="errs" hidden></div>
+</div>
+<!-- outside #app so it sits above the menu screens and is never made inert by them -->
+<div id="rotate" role="alertdialog" aria-labelledby="rot-t" aria-describedby="rot-d">
+  <div class="phone" aria-hidden="true"></div>
+  <p id="rot-t" class="num">Rotate your phone</p>
+  <small id="rot-d">Dispute Factory plays in landscape.</small>
+  <button id="rot-go" class="act wide">Play anyway</button>
 </div>
 <script src="data.js"></script>
 <script src="sim.js"></script>

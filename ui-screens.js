@@ -119,7 +119,7 @@
     if (on) {
       inerted = [];
       Array.from(document.body.children).forEach(el => {
-        if (el === root || el.tagName === 'SCRIPT' || el.tagName === 'LINK' || el.tagName === 'STYLE') return;
+        if (el === root || el.id === 'rotate' || el.tagName === 'SCRIPT' || el.tagName === 'LINK' || el.tagName === 'STYLE') return;
         if (!el.inert) { el.inert = true; inerted.push(el); }
       });
     } else { inerted.forEach(el => { el.inert = false; }); inerted = []; }

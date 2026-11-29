@@ -10,8 +10,8 @@
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   background: var(--black); color: var(--sand);
   font-family: var(--ss); font-size: calc(10px * var(--k)); line-height: 1.45;
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -29,7 +29,8 @@
 
 /* ---------- shared pieces ---------- */
 #screens .sc-frame {
-  width: 100%; height: 100%; max-width: calc(980px * var(--k)); max-height: calc(470px * var(--k));
+  /* fills the screen up to 980x470, centred by margin: auto; on a short phone it grows past the screen and #screens scrolls instead of clipping */
+  width: 100%; flex: 1 0 auto; max-width: calc(980px * var(--k)); max-height: calc(470px * var(--k)); margin: auto;
   border: 2px solid var(--sand); padding: calc(12px * var(--k)) calc(16px * var(--k));
   display: flex; flex-direction: column; gap: calc(8px * var(--k)); min-height: 0;
 }
@@ -126,7 +127,7 @@
 @media (hover: hover) and (pointer: fine) { #screens .sc-opt:hover { border-color: var(--orange-t); } }
 
 /* ---------- banner and escalation ---------- */
-#screens .sc-pause, #screens .sc-esc { max-width: calc(860px * var(--k)); height: auto; min-height: 62%; }
+#screens .sc-pause, #screens .sc-esc { max-width: calc(860px * var(--k)); flex: 0 0 auto; min-height: 62%; }
 #screens .sc-tag { color: var(--gold); }
 #screens .sc-pause.is-good .sc-tag, #screens .sc-result.is-good .sc-verdict { color: var(--lucite); }
 #screens .sc-pause.is-warn { border-color: var(--gold); }
@@ -294,7 +295,6 @@
 /* short or narrow landscape screens: tighten the dark cards */
 @media (max-height: 380px) {
   #screens .sc-frame { padding: 8px 12px; gap: 6px; }
-  #screens .sc-pask { display: none; }
   #screens .sc-pcard { gap: 4px; padding: 6px 7px 7px; }
   #screens .sc-opts { gap: 7px; }
 }
@@ -311,10 +311,25 @@
   #screens .sc-wells { height: 64px; }
   #screens .sc-oline { line-height: 1.3; }
 }
+/* phones in landscape: the cards scroll now, so give the small pixel text room to be read */
+@media (max-height: 500px) {
+  #screens { font-size: 11px; }
+  #screens .sc-frame { max-height: none; }
+  #screens .sc-eyebrow, #screens .sc-note, #screens .sc-hint, #screens .sc-by,
+  #screens .sc-pask, #screens .sc-best, #screens .sc-sm, #screens .sc-ask, #screens .sc-you,
+  #screens .sc-hbitem, #screens .sc-hbpager, #screens .sc-hbnew, #screens .sc-tiplabel, #screens .sc-key { font-size: 10px; }
+  #screens .sc-rec { font-size: 9.5px; }
+  #screens .sc-oline { font-size: 10.5px; line-height: 1.45; }
+  #screens .sc-oname, #screens .sc-csub, #screens .sc-btn, #screens .sc-ans, #screens .sc-fx, #screens .sc-pname, #screens .sc-how li { font-size: 11px; }
+  #screens .sc-cbody { font-size: 10.5px; }
+  #screens .sc-lede, #screens .sc-ptext, #screens .sc-esc .sc-ptext { font-size: 12px; }
+  #screens .sc-tip p, #screens .sc-hbentry p, #screens .sc-pause .sc-ptext { font-size: 12px; }
+  #screens .sc-sm { padding: 0 12px; }
+  #screens .sc-opt { padding-top: 9px; }
+}
 /* portrait: the cards are designed for landscape, so let them scroll rather than clip */
 @media (orientation: portrait) {
-  #screens:not(.sc-light) { overflow-y: auto; align-items: flex-start; }
-  #screens .sc-frame { max-height: none; height: auto; }
+  #screens .sc-frame { max-height: none; }
   #screens .sc-title, #screens .sc-cols3, #screens .sc-hbbody { display: flex; flex-direction: column; }
   #screens .sc-tr { border-left: 0; padding-left: 0; }
 }

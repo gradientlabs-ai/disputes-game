@@ -11,7 +11,9 @@
   const DAY_SEC = 12;           // real seconds per sim day at 1x (40 days = 8 minutes of play at 1x)
   const STEP = 0.01;            // fixed sim step in days
   const SPEED = Math.max(0.1, +Q.get('speed') || 1); // test-only: ?speed=N multiplies sim speed for automated playtests (no UI)
-  const STAGE_W = 844, STAGE_H = 390;
+  // the stage is laid out at STAGE_H tall and scaled to fit; its width stretches from STAGE_W up to STAGE_W_MAX
+  // so wide phones in landscape (and wide windows) fill the screen instead of showing black bars at the sides
+  const STAGE_W = 844, STAGE_W_MAX = 1240, STAGE_H = 390;
   const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   if (!D || !S) { const e = $('errs'); if (e) { e.hidden = false; e.textContent = 'data.js or sim.js failed to load.'; } return; }
@@ -101,14 +103,17 @@
 
   // ---------------------------------------------------------------- stage scaling and rotate prompt
   const stage = $('stage'), app = $('app'), cv = $('cv'), ctx = cv.getContext('2d');
-  let scale = 1, dpr = 1, K = 1;
+  let scale = 1, dpr = 1, K = 1, stageW = STAGE_W;
   function fit() {
     const cs = getComputedStyle(app);
     const aw = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const ah = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     document.body.classList.toggle('portrait', ah > aw * 1.05 && Q.get('portrait') !== '0');
-    scale = Math.max(0.2, Math.min(aw / STAGE_W, ah / STAGE_H));
-    const ox = parseFloat(cs.paddingLeft) + (aw - STAGE_W * scale) / 2, oy = parseFloat(cs.paddingTop) + (ah - STAGE_H * scale) / 2;
+    const fitH = ah / STAGE_H;
+    stageW = Math.round(Math.max(STAGE_W, Math.min(STAGE_W_MAX, fitH > 0 ? aw / fitH : STAGE_W)));
+    stage.style.width = stageW + 'px';
+    scale = Math.max(0.2, Math.min(aw / stageW, fitH));
+    const ox = parseFloat(cs.paddingLeft) + (aw - stageW * scale) / 2, oy = parseFloat(cs.paddingTop) + (ah - STAGE_H * scale) / 2;
     stage.style.transform = 'translate(' + Math.round(ox) + 'px,' + Math.round(oy) + 'px) scale(' + scale + ')';
     dpr = window.devicePixelRatio || 1;
     wellsKey = '';
@@ -120,14 +125,14 @@
   // ---------------------------------------------------------------- wells layout (DOM hit areas and + buttons, canvas geometry)
   function layoutWells() {
     const ids = order();
-    const key = ids.join(',') + '|' + scale + '|' + dpr + '|' + stage.className;
+    const key = ids.join(',') + '|' + scale + '|' + stageW + '|' + dpr + '|' + stage.className;
     if (key === wellsKey) return;
     const nStaffed = ids.filter(id => staffed(g.st[id])).length;
     const dense = ids.length > 8;
     stage.classList.toggle('dense', dense);
     stage.classList.toggle('n6', !dense);
     const host = $('wells'), W = host.clientWidth, H = host.clientHeight;
-    wellsKey = ids.join(',') + '|' + scale + '|' + dpr + '|' + stage.className;
+    wellsKey = ids.join(',') + '|' + scale + '|' + stageW + '|' + dpr + '|' + stage.className;
     cv.width = Math.max(1, Math.round(W * scale * dpr)); cv.height = Math.max(1, Math.round(H * scale * dpr));
     K = scale * dpr;
     const gap = ids.length <= 7 ? 8 : ids.length <= 10 ? 6 : 4;

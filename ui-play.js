@@ -65,8 +65,15 @@
     const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
     function init() {
       if (ac) return;
+      // iOS plays Web Audio on the ringer channel, so the silent switch mutes it; 'playback' makes it behave like media (Safari 17+)
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination); } catch (e) { ac = null; }
     }
+    // iOS suspends the context, or marks it 'interrupted', after a tab switch, a lock or a call; restart it whenever sound is on
+    function wake() { if (ac && !muted && ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+    document.addEventListener('pointerdown', wake, true);
+    document.addEventListener('keydown', wake, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
     function tone(f, d, type, v, when) {
       if (!ac || muted) return;
       const t = ac.currentTime + (when || 0), o = ac.createOscillator(), gn = ac.createGain();
@@ -84,8 +91,8 @@
     };
     let lastPop = 0;
     return {
-      play(n) { if (muted || !ac) return; if (n === 'pop') { const t = now(); if (t - lastPop < 90) return; lastPop = t; } (SFX[n] || SFX.click)(); },
-      toggle() { init(); muted = !muted; if (ac && ac.state === 'suspended') ac.resume(); return muted; },
+      play(n) { if (muted || !ac) return; wake(); if (n === 'pop') { const t = now(); if (t - lastPop < 90) return; lastPop = t; } (SFX[n] || SFX.click)(); },
+      toggle() { init(); muted = !muted; wake(); return muted; },
       get muted() { return muted; },
     };
   })();
@@ -787,7 +794,8 @@
   $('b-pause').onclick = togglePause;
   $('b-snd').onclick = () => {
     const m = Snd.toggle(), b = $('b-snd');
-    b.textContent = m ? 'Mute' : 'Sound'; b.classList.toggle('on', !m); b.setAttribute('aria-pressed', String(!m)); b.setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
+    // the label states the current setting, so 'Sound off' is not read as a button that mutes
+    b.innerHTML = m ? 'Sound<br>off' : 'Sound<br>on'; b.classList.toggle('on', !m); b.setAttribute('aria-pressed', String(!m));
     Snd.play('click');
   };
   $('b-hb').onclick = () => { if (!g || screenOpen()) return; if (hasScreens()) { screenQ.unshift({ kind: 'handbook' }); pumpScreens(); } else ticker('Handbook: ' + (g.hb ? g.hb.size : 0) + ' entries unlocked', 'hb', true); };
